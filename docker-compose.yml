@@ -1,0 +1,6 @@
+services:
+  store-intelligence:
+    build: .
+    container_name: store-intelligence
+    ports:
+      - "8000:8000"

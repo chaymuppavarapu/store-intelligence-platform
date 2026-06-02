@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Store Intelligence Dashboard</title>
+
+    <style>
+        body{
+            font-family:Arial,sans-serif;
+            background:#f4f6f9;
+            margin:20px;
+        }
+
+        h1{
+            text-align:center;
+        }
+
+        .cards{
+            display:grid;
+            grid-template-columns:repeat(4,1fr);
+            gap:15px;
+            margin-bottom:20px;
+        }
+
+        .card{
+            background:white;
+            padding:20px;
+            border-radius:10px;
+            box-shadow:0 2px 5px rgba(0,0,0,.1);
+            text-align:center;
+        }
+
+        .value{
+            font-size:28px;
+            font-weight:bold;
+        }
+
+        .section{
+            background:white;
+            padding:20px;
+            margin-bottom:20px;
+            border-radius:10px;
+            box-shadow:0 2px 5px rgba(0,0,0,.1);
+        }
+
+        table{
+            width:100%;
+            border-collapse:collapse;
+        }
+
+        th,td{
+            border:1px solid #ddd;
+            padding:10px;
+        }
+
+        th{
+            background:#f2f2f2;
+        }
+    </style>
+</head>
+
+<body>
+
+<h1>Store Intelligence Dashboard</h1>
+
+<div class="cards">
+
+    <div class="card">
+        <h3>Visitors</h3>
+        <div id="visitors" class="value">-</div>
+    </div>
+
+    <div class="card">
+        <h3>Revenue</h3>
+        <div id="revenue" class="value">-</div>
+    </div>
+
+    <div class="card">
+        <h3>Transactions</h3>
+        <div id="transactions" class="value">-</div>
+    </div>
+
+    <div class="card">
+        <h3>Conversion</h3>
+        <div id="conversion" class="value">-</div>
+    </div>
+
+</div>
+
+<div class="section">
+    <h2>Funnel</h2>
+
+    <table id="funnelTable">
+        <thead>
+            <tr>
+                <th>Stage</th>
+                <th>Count</th>
+            </tr>
+        </thead>
+
+        <tbody></tbody>
+    </table>
+</div>
+
+<div class="section">
+    <h2>Zone Heatmap</h2>
+
+    <table id="heatmapTable">
+        <thead>
+            <tr>
+                <th>Zone</th>
+                <th>Visits</th>
+            </tr>
+        </thead>
+
+        <tbody></tbody>
+    </table>
+</div>
+
+<div class="section">
+    <h2>Anomalies</h2>
+
+    <ul id="anomalies"></ul>
+</div>
+
+<div class="section">
+    <h2>System Health</h2>
+
+    <pre id="health"></pre>
+</div>
+
+<script>
+
+const STORE="STORE_BRIGADE_001";
+
+async function loadMetrics(){
+
+    const res =
+    await fetch(`/stores/${STORE}/metrics`);
+
+    const data = await res.json();
+
+    document.getElementById(
+        "visitors"
+    ).innerText =
+    data.unique_visitors;
+
+    document.getElementById(
+        "revenue"
+    ).innerText =
+    "₹" + data.revenue_inr;
+
+    document.getElementById(
+        "transactions"
+    ).innerText =
+    data.transactions;
+
+    document.getElementById(
+        "conversion"
+    ).innerText =
+    data.conversion_rate;
+}
+
+async function loadFunnel(){
+
+    const res =
+    await fetch(`/stores/${STORE}/funnel`);
+
+    const data =
+    await res.json();
+
+    const tbody =
+    document.querySelector(
+        "#funnelTable tbody"
+    );
+
+    tbody.innerHTML="";
+
+    data.stages.forEach(stage=>{
+
+        tbody.innerHTML += `
+        <tr>
+            <td>${stage.name}</td>
+            <td>${stage.count}</td>
+        </tr>`;
+    });
+}
+
+async function loadHeatmap(){
+
+    const res =
+    await fetch(`/stores/${STORE}/heatmap`);
+
+    const data =
+    await res.json();
+
+    const tbody =
+    document.querySelector(
+        "#heatmapTable tbody"
+    );
+
+    tbody.innerHTML="";
+
+    for(const zone in data.zones){
+
+        tbody.innerHTML += `
+        <tr>
+            <td>${zone}</td>
+            <td>${data.zones[zone]}</td>
+        </tr>`;
+    }
+}
+
+async function loadAnomalies(){
+
+    const res =
+    await fetch(`/stores/${STORE}/anomalies`);
+
+    const data =
+    await res.json();
+
+    const list =
+    document.getElementById(
+        "anomalies"
+    );
+
+    list.innerHTML="";
+
+    data.anomalies.forEach(a=>{
+
+        list.innerHTML +=
+        `<li>
+            ${a.type || a.anomaly_type}
+        </li>`;
+    });
+}
+
+async function loadHealth(){
+
+    const res =
+    await fetch("/health");
+
+    const data =
+    await res.json();
+
+    document.getElementById(
+        "health"
+    ).innerText =
+    JSON.stringify(
+        data,
+        null,
+        2
+    );
+}
+
+async function refresh(){
+
+    await loadMetrics();
+    await loadFunnel();
+    await loadHeatmap();
+    await loadAnomalies();
+    await loadHealth();
+}
+
+refresh();
+
+setInterval(
+    refresh,
+    10000
+);
+
+</script>
+
+</body>
+</html>
