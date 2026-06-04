@@ -1,3 +1,9 @@
+# PROMPT:
+# AI-assisted prompt: Generate pytest tests to validate the funnel analytics endpoint. Confirm HTTP 200, presence of the "stages" field, and that stage counts are reported for the requested store.
+#
+# CHANGES MADE:
+# AI-assisted test generation followed by manual review. Header added; no changes to assertions or test logic.
+
 import sys
 from pathlib import Path
 

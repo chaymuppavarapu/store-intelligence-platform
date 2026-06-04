@@ -1,9 +1,8 @@
 # PROMPT:
-# Generate a FastAPI test for an enhanced
-# health endpoint.
-
+# AI-assisted prompt: Generate pytest tests to validate detailed health endpoint fields. Verify presence of status, events_loaded, last_event_timestamp, and warning keys and their expected types.
+#
 # CHANGES MADE:
-# Adapted for Store Intelligence API.
+# AI-assisted test generation followed by manual review. Header standardized; no changes to assertions or test logic.
 
 import sys
 from pathlib import Path

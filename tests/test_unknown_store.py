@@ -1,3 +1,9 @@
+# PROMPT:
+# AI-assisted prompt: Generate pytest tests to validate behavior for unknown stores. Ensure the metrics endpoint returns a valid response and identifies the requested store even if no events exist.
+#
+# CHANGES MADE:
+# AI-assisted test generation followed by manual review. Header added; no changes to assertions or test logic.
+
 import sys
 from pathlib import Path
 

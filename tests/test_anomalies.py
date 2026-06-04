@@ -1,3 +1,9 @@
+# PROMPT:
+# AI-assisted prompt: Generate pytest tests to validate the anomalies endpoint. Verify HTTP 200, response structure contains an "anomalies" list, and detect low-traffic or exit/entry anomalies as applicable.
+#
+# CHANGES MADE:
+# AI-assisted test generation followed by manual review. Header standardized and placed before imports; no changes to assertions or test logic.
+
 import sys
 from pathlib import Path
 

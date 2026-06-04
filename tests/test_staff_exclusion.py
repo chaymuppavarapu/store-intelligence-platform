@@ -1,3 +1,9 @@
+# PROMPT:
+# AI-assisted prompt: Generate pytest tests to validate staff exclusion in store metrics. Ensure events marked as staff (is_staff=True) are excluded from customer-facing metrics like unique_visitors.
+#
+# CHANGES MADE:
+# AI-assisted test generation followed by manual review. Header added; no changes to assertions or test logic.
+
 import sys
 from pathlib import Path
 

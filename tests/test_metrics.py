@@ -1,3 +1,9 @@
+# PROMPT:
+# AI-assisted prompt: Generate pytest tests to validate the FastAPI metrics endpoint for a store. Verify status code, response schema contains store_id and event_count, and basic correctness of returned fields.
+#
+# CHANGES MADE:
+# AI-assisted test generation followed by manual review. Header added; no changes to assertions or test logic.
+
 import sys
 from pathlib import Path
 

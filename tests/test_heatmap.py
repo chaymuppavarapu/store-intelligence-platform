@@ -1,3 +1,9 @@
+# PROMPT:
+# AI-assisted prompt: Generate pytest tests to validate the heatmap endpoint. Verify HTTP 200 and that the response includes a "zones" mapping for the requested store. Consider staff exclusion behavior.
+#
+# CHANGES MADE:
+# AI-assisted test generation followed by manual review. Header added; no changes to assertions or test logic.
+
 import sys
 from pathlib import Path
 

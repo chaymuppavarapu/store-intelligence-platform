@@ -1,53 +1,14 @@
-# Python
-
-**pycache**/
+__pycache__/
 *.pyc
 *.pyo
 *.pyd
 
-# Virtual Environment
-
 venv/
 .env
 
-# Model Weights
+data/videos/
+data/events/
 
 *.pt
 
-# Images
-
-*.jpg
-*.jpeg
-*.png
-
-# Videos and Dataset
-
-data/videos/
-data/raw/
-*.mp4
-*.avi
-*.mov
-
-# Generated Events
-
-data/events/events.jsonl
-
-# Debug Artifacts
-
 debug_output/
-
-# IDE
-
-.vscode/
-.idea/
-
-# OS Files
-
-.DS_Store
-Thumbs.db
-
-# Test Cache
-
-.pytest_cache/
-.coverage
-htmlcov/

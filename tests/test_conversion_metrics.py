@@ -1,3 +1,9 @@
+# PROMPT:
+# AI-assisted prompt: Generate pytest tests to validate conversion and revenue metrics in the metrics endpoint. Verify fields such as transactions, conversion_rate, and revenue_inr are present and well-formed.
+#
+# CHANGES MADE:
+# AI-assisted test generation followed by manual review. Header added; no changes to assertions or test logic.
+
 from fastapi.testclient import TestClient
 from app.main import app
 

@@ -1,9 +1,8 @@
 # PROMPT:
-# Generate a FastAPI test that verifies POST /events/ingest
-# is idempotent by event_id.
-
+# AI-assisted prompt: Generate pytest tests to validate idempotent ingestion at POST /events/ingest. Ensure duplicate events (by event_id) are detected and counted as duplicates and that only unique events persist.
+#
 # CHANGES MADE:
-# Adapted payload to project schema and added duplicate validation.
+# AI-assisted test generation followed by manual review. Header added; no changes to assertions or test logic.
 
 import sys
 from pathlib import Path

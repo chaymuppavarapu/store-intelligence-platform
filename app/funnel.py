@@ -1,7 +1,11 @@
 from fastapi import APIRouter
 from app.store import EVENTS
+import pandas as pd
+import logging
 
 router = APIRouter()
+
+logger = logging.getLogger(__name__)
 
 
 @router.get("/stores/{store_id}/funnel")
@@ -22,16 +26,10 @@ def funnel(store_id: str):
         event_type = event["event_type"]
         visitor_id = event["visitor_id"]
 
-        if event_type in [
-            "ENTRY",
-            "REENTRY"
-        ]:
+        if event_type in ["ENTRY", "REENTRY"]:
             entry_visitors.add(visitor_id)
 
-        if event_type in [
-            "ZONE_ENTER",
-            "ZONE_DWELL"
-        ]:
+        if event_type in ["ZONE_ENTER", "ZONE_DWELL"]:
             zone_visitors.add(visitor_id)
 
         if event_type in [
@@ -41,20 +39,24 @@ def funnel(store_id: str):
         ]:
             billing_visitors.add(visitor_id)
 
+    purchase_count = 0
+
+    try:
+        pos_df = pd.read_csv("data/pos_transactions.csv")
+        purchase_count = len(pos_df[pos_df["store_id"] == store_id])
+
+    except FileNotFoundError:
+        logger.warning("POS transactions file not found; purchase count defaulting to 0")
+
+    except Exception as e:
+        logger.error(f"Failed to read POS transactions: {e}")
+
     return {
         "store_id": store_id,
         "stages": [
-            {
-                "name": "Entry",
-                "count": len(entry_visitors)
-            },
-            {
-                "name": "Zone Visit",
-                "count": len(zone_visitors)
-            },
-            {
-                "name": "Billing",
-                "count": len(billing_visitors)
-            }
+            {"name": "Entry",         "count": len(entry_visitors)},
+            {"name": "Zone Visit",    "count": len(zone_visitors)},
+            {"name": "Billing Queue", "count": len(billing_visitors)},
+            {"name": "Purchase",      "count": purchase_count},
         ]
     }
