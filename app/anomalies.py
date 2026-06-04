@@ -27,7 +27,8 @@ def anomalies(store_id: str):
         anomalies.append({
             "severity": "WARN",
             "type": "LOW_TRAFFIC",
-            "description": "Very low visitor activity detected",
+            "description":
+                "Very low visitor activity detected",
             "suggested_action":
                 "Review store traffic patterns"
         })
@@ -39,7 +40,10 @@ def anomalies(store_id: str):
 
     entry_count = len([
         e for e in store_events
-        if e["event_type"] == "ENTRY"
+        if e["event_type"] in [
+            "ENTRY",
+            "REENTRY"
+        ]
     ])
 
     if exit_count > entry_count:

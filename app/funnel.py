@@ -19,17 +19,27 @@ def funnel(store_id: str):
 
     for event in store_events:
 
-        if event["event_type"] == "ENTRY":
-            entry_visitors.add(event["visitor_id"])
+        event_type = event["event_type"]
+        visitor_id = event["visitor_id"]
 
-        if event["event_type"] in [
+        if event_type in [
+            "ENTRY",
+            "REENTRY"
+        ]:
+            entry_visitors.add(visitor_id)
+
+        if event_type in [
             "ZONE_ENTER",
             "ZONE_DWELL"
         ]:
-            zone_visitors.add(event["visitor_id"])
+            zone_visitors.add(visitor_id)
 
-        if event["event_type"] == "BILLING_VISIT":
-            billing_visitors.add(event["visitor_id"])
+        if event_type in [
+            "BILLING_QUEUE_JOIN",
+            "BILLING_QUEUE_DWELL",
+            "BILLING_QUEUE_EXIT"
+        ]:
+            billing_visitors.add(visitor_id)
 
     return {
         "store_id": store_id,

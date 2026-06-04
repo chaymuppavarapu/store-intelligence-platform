@@ -2,7 +2,7 @@ from ultralytics import YOLO
 import supervision as sv
 import cv2
 
-VIDEO_PATH = "data/videos/CAM 3.mp4"
+VIDEO_PATH = "data/videos/Store 2/Store 2/zone_events.mp4"
 
 model = YOLO("yolov8n.pt")
 

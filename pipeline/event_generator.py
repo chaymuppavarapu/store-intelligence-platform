@@ -1,31 +1,37 @@
-import json
-import uuid
-from datetime import datetime
+import subprocess
+import sys
 
-events = []
+python_exe = sys.executable
 
-event = {
-    "event_id": str(uuid.uuid4()),
-    "store_id": "STORE_BRIGADE_001",
-    "camera_id": "CAM_4",
-    "visitor_id": "STAFF_001",
-    "event_type": "ZONE_ENTER",
-    "timestamp": datetime.utcnow().isoformat(),
-    "zone_id": "BACKROOM",
-    "dwell_ms": 0,
-    "is_staff": True,
-    "confidence": 0.95,
-    "metadata": {
-        "queue_depth": None,
-        "sku_zone": None,
-        "session_seq": 1
-    }
-}
+print("Using Python:", python_exe)
 
-events.append(event)
+print("\n================================")
+print("RUNNING ENTRY PIPELINE")
+print("================================")
 
-with open("data/events/events.jsonl", "w") as f:
-    for e in events:
-        f.write(json.dumps(e) + "\n")
+subprocess.run(
+    [python_exe, "pipeline/entry_exit_events.py"],
+    check=True
+)
 
-print("Event file created.")
+print("\n================================")
+print("RUNNING ZONE PIPELINE")
+print("================================")
+
+subprocess.run(
+    [python_exe, "pipeline/zone_events.py"],
+    check=True
+)
+
+print("\n================================")
+print("RUNNING BILLING PIPELINE")
+print("================================")
+
+subprocess.run(
+    [python_exe, "pipeline/billing_events.py"],
+    check=True
+)
+
+print("\n================================")
+print("ALL PIPELINES COMPLETE")
+print("================================")

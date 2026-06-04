@@ -3,7 +3,7 @@ import cv2
 
 model = YOLO("yolov8n.pt")
 
-video_path = "data/videos/CAM 3.mp4"
+video_path = "data/videos/Store 2/Store 2/zone_events.mp4"
 
 cap = cv2.VideoCapture(video_path)
 

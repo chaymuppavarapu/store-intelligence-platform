@@ -1,6 +1,6 @@
 import cv2
 
-cap = cv2.VideoCapture("data/videos/CAM 5.mp4")
+cap = cv2.VideoCapture("data/videos/Store 2/Store 2/zone_events.mp4")
 
 cap.set(cv2.CAP_PROP_POS_FRAMES, 100)
 

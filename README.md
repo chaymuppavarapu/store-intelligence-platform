@@ -2,126 +2,239 @@
 
 ## Overview
 
-Store Intelligence Platform is an end-to-end retail analytics system that transforms raw CCTV footage into actionable business insights.
+Store Intelligence Platform is an end-to-end retail video analytics system that converts CCTV footage into structured customer-behavior events and business intelligence.
 
-The platform detects and tracks visitors in retail environments, generates structured behavioral events, and exposes analytics through a FastAPI-powered intelligence layer. The system is designed to help retail operators understand customer traffic, engagement patterns, store performance, and operational anomalies.
+The platform uses computer vision and multi-object tracking to detect visitors, track movement through the store, generate behavioral events, and expose analytics through a FastAPI-based intelligence layer.
 
-Key capabilities include visitor entry/exit detection, re-entry identification, staff exclusion, funnel analytics, zone heatmaps, anomaly detection, and event-driven store metrics.
+The system supports:
+
+* Visitor entry and exit detection
+* Re-entry detection
+* Product-zone engagement tracking
+* Billing queue analytics
+* Store funnel analytics
+* Zone heatmaps
+* Operational anomaly detection
+* Structured event ingestion and analytics APIs
 
 ---
 
-## Problem Statement
+# Problem Statement
 
-Retail stores generate large volumes of CCTV footage, but extracting actionable intelligence from video streams remains challenging.
+Retail stores generate large amounts of CCTV footage, but most of it remains unused for operational decision-making.
 
-Store operators need answers to questions such as:
+Store managers need answers to questions such as:
 
 * How many customers entered the store?
-* Which zones received the highest engagement?
-* Where are visitors dropping off in the purchase journey?
-* Are there unusual traffic patterns or operational anomalies?
-* How can staff activity be excluded from customer analytics?
+* Which areas of the store receive the most engagement?
+* How long do customers spend in product zones?
+* How many visitors reach the billing counter?
+* Are there unusual traffic patterns or operational issues?
+* What is the customer conversion funnel?
 
-This project addresses these challenges by converting video streams into structured events and analytics.
+This project addresses these challenges by transforming raw video streams into structured retail intelligence.
 
 ---
 
-## Solution Architecture
+# Solution Architecture
 
 ```text
 Raw CCTV Video
-      |
-      v
+       |
+       v
 YOLOv8 Person Detection
-      |
-      v
+       |
+       v
 ByteTrack Multi-Object Tracking
-      |
-      v
-ENTRY / EXIT / REENTRY Events
-      |
-      v
-JSONL Event Stream
-      |
-      v
-FastAPI Intelligence API
-      |
-      +--> Store Metrics
-      +--> Funnel Analytics
-      +--> Zone Heatmaps
-      +--> Anomaly Detection
-      +--> Health Monitoring
+       |
+       v
+Behavior Event Generation
+       |
+       +--> ENTRY
+       +--> EXIT
+       +--> REENTRY
+       +--> ZONE_ENTER
+       +--> ZONE_DWELL
+       +--> ZONE_EXIT
+       +--> BILLING_QUEUE_JOIN
+       +--> BILLING_QUEUE_DWELL
+       +--> BILLING_QUEUE_EXIT
+       +--> BILLING_QUEUE_ABANDON
+       |
+       v
+events.jsonl
+       |
+       v
+FastAPI Analytics Layer
+       |
+       +--> Metrics
+       +--> Funnel
+       +--> Heatmap
+       +--> Anomalies
 ```
 
 ---
 
-## Technical Stack
+# Technical Stack
 
-### Computer Vision
+## Computer Vision
 
 * YOLOv8 (Person Detection)
 * ByteTrack (Multi-Object Tracking)
 * OpenCV (Video Processing)
 
-### Backend
+## Backend
 
 * FastAPI
 * Pydantic
-* Python
+* Uvicorn
 
-### Infrastructure
+## Data Processing
+
+* Pandas
+* NumPy
+
+## Infrastructure
 
 * Docker
 * Docker Compose
 
-### Testing
+## Testing
 
 * Pytest
 
 ---
 
-## Key Features
+# Core Features
 
-### Visitor Detection Pipeline
+## Visitor Entry and Exit Detection
 
-* YOLOv8-based person detection
-* ByteTrack-based identity tracking
-* Entry detection using line crossing
-* Exit detection using line crossing
-* Re-entry detection using visitor state tracking
-* Structured event generation
+The entry pipeline processes store entrance footage and generates:
 
-### Analytics Engine
+* ENTRY
+* EXIT
+* REENTRY
 
-* Store traffic metrics
-* Visitor funnel analytics
-* Zone engagement heatmaps
-* Operational anomaly detection
-* Staff exclusion from customer analytics
-
-### Engineering Features
-
-* Idempotent event ingestion
-* Structured request logging
-* Health monitoring endpoint
-* Graceful exception handling
-* Dockerized deployment
-* Automated test suite
+events using line-crossing logic.
 
 ---
 
-## Event Schema
+## Zone Analytics
 
-Every generated event follows a standardized schema:
+The zone pipeline tracks customer interaction within predefined product areas and generates:
+
+* ZONE_ENTER
+* ZONE_DWELL
+* ZONE_EXIT
+
+events.
+
+These events are used to build engagement heatmaps and customer journey analytics.
+
+---
+
+## Billing Queue Analytics
+
+The billing pipeline monitors the checkout area and generates:
+
+* BILLING_QUEUE_JOIN
+* BILLING_QUEUE_DWELL
+* BILLING_QUEUE_EXIT
+* BILLING_QUEUE_ABANDON
+
+events.
+
+These metrics help analyze checkout performance and customer drop-off.
+
+---
+
+## Store Analytics API
+
+The FastAPI service provides:
+
+### Health Monitoring
+
+```http
+GET /health
+```
+
+---
+
+### Event Ingestion
+
+```http
+POST /events/ingest
+```
+
+---
+
+### Store Metrics
+
+```http
+GET /stores/{store_id}/metrics
+```
+
+Returns:
+
+* Unique visitors
+* Event count
+* Revenue (if POS data exists)
+* Conversion metrics
+
+---
+
+### Funnel Analytics
+
+```http
+GET /stores/{store_id}/funnel
+```
+
+Tracks visitor progression through:
+
+* Entry
+* Zone Visit
+* Billing
+
+---
+
+### Zone Heatmaps
+
+```http
+GET /stores/{store_id}/heatmap
+```
+
+Returns engagement counts per zone.
+
+---
+
+### Anomaly Detection
+
+```http
+GET /stores/{store_id}/anomalies
+```
+
+Detects conditions such as:
+
+* Low traffic
+* Exit anomalies
+* Operational issues
+
+---
+
+# Event Schema
+
+All generated events follow a standardized schema.
+
+Example:
 
 ```json
 {
-  "event_id": "uuid",
+  "event_id": "8e0c95e5-6d53-47c0-8c52-f9e89d8fd9a1",
   "store_id": "STORE_BRIGADE_001",
-  "camera_id": "CAM_3",
+  "camera_id": "ENTRY_CAM_01",
   "visitor_id": "VIS_12",
   "event_type": "ENTRY",
-  "timestamp": "2026-05-30T17:52:58.232383",
+  "timestamp": "2026-06-03T18:48:40.851023",
   "zone_id": null,
   "dwell_ms": 0,
   "is_staff": false,
@@ -136,21 +249,24 @@ Every generated event follows a standardized schema:
 
 ---
 
-## Project Structure
+# Project Structure
 
 ```text
 store-inteligence/
 │
 ├── app/
 │   ├── main.py
+│   ├── store.py
 │   ├── funnel.py
 │   ├── heatmap.py
-│   ├── anomalies.py
-│   └── store.py
+│   └── anomalies.py
 │
 ├── pipeline/
 │   ├── emit.py
 │   ├── entry_exit_events.py
+│   ├── zone_events.py
+│   ├── billing_events.py
+│   ├── event_generator.py
 │   └── load_events.py
 │
 ├── tests/
@@ -169,22 +285,22 @@ store-inteligence/
 
 ---
 
-## Installation
+# Installation
 
-### Clone Repository
+## Clone Repository
 
 ```bash
 git clone <repository-url>
 cd store-inteligence
 ```
 
-### Create Virtual Environment
+## Create Virtual Environment
 
 ```bash
 python -m venv venv
 ```
 
-### Activate Environment
+## Activate Environment
 
 Windows:
 
@@ -192,7 +308,7 @@ Windows:
 venv\Scripts\activate
 ```
 
-### Install Dependencies
+## Install Dependencies
 
 ```bash
 pip install -r requirements.txt
@@ -200,15 +316,21 @@ pip install -r requirements.txt
 
 ---
 
-## Running the Detection Pipeline
+# Running Event Generation
 
-Generate visitor events from CCTV footage:
+Generate all retail events:
 
 ```bash
-python pipeline\entry_exit_events.py
+python pipeline/event_generator.py
 ```
 
-Generated events are stored at:
+This runs:
+
+1. Entry pipeline
+2. Zone pipeline
+3. Billing pipeline
+
+Generated events are written to:
 
 ```text
 data/events/events.jsonl
@@ -216,21 +338,27 @@ data/events/events.jsonl
 
 ---
 
-## Running the API
+# Loading Events into the API
 
-Start FastAPI:
+```bash
+python pipeline/load_events.py
+```
+
+---
+
+# Running the API
 
 ```bash
 uvicorn app.main:app --reload
 ```
 
-API URL:
+API:
 
 ```text
 http://localhost:8000
 ```
 
-Swagger Documentation:
+Swagger UI:
 
 ```text
 http://localhost:8000/docs
@@ -238,7 +366,7 @@ http://localhost:8000/docs
 
 ---
 
-## Docker Deployment
+# Docker Deployment
 
 Build:
 
@@ -260,125 +388,76 @@ http://localhost:8000/health
 
 ---
 
-## API Endpoints
+# Testing
 
-### Health
-
-```http
-GET /health
-```
-
-### Event Ingestion
-
-```http
-POST /events/ingest
-```
-
-### Store Metrics
-
-```http
-GET /stores/{store_id}/metrics
-```
-
-### Funnel Analytics
-
-```http
-GET /stores/{store_id}/funnel
-```
-
-### Zone Heatmap
-
-```http
-GET /stores/{store_id}/heatmap
-```
-
-### Anomaly Detection
-
-```http
-GET /stores/{store_id}/anomalies
-```
-
-### Debug Events
-
-```http
-GET /debug/events
-```
-
----
-
-## Example Metrics Response
-
-```json
-{
-  "store_id": "STORE_BLR_002",
-  "unique_visitors": 25,
-  "event_count": 120
-}
-```
-
----
-
-## Testing
-
-Run the complete test suite:
+Run all tests:
 
 ```bash
 pytest -v
 ```
 
-Current Status:
-
-```text
-10 passed
-0 failed
-```
-
-Test coverage includes:
+Tests cover:
 
 * Health endpoint validation
 * Metrics endpoint validation
 * Funnel analytics
 * Heatmap generation
 * Anomaly detection
-* Unknown store handling
-* Staff exclusion
 * Idempotent ingestion
-* Health monitoring
+* Staff exclusion logic
+* Unknown store handling
 
 ---
 
-## Design Decisions
+# Design Decisions
 
-Major architectural and engineering decisions are documented in:
+Detailed architecture and engineering decisions are documented in:
 
 * DESIGN.md
 * CHOICES.md
 
-These documents explain system architecture, trade-offs, implementation choices, and AI-assisted development workflow.
+These documents explain:
+
+* Model selection
+* Event schema design
+* API architecture
+* Tracking strategy
+* AI-assisted engineering decisions
+* Trade-offs and future improvements
 
 ---
 
-## Future Enhancements
+# Limitations
 
-* Queue depth analytics
-* Purchase conversion analytics
-* Real-time dashboard
-* Multi-store aggregation
+* Re-entry detection is approximated using ByteTrack tracker continuity and visitor state transitions.
+* Automated staff identification is not implemented; staff exclusion is supported through the event schema and analytics layer.
+* Event storage is currently JSONL-based and in-memory for simplicity.
+* Multi-camera identity re-identification is not implemented.
+
+---
+
+# Future Enhancements
+
+* Staff identification models
+* Multi-camera re-identification
+* Real-time streaming analytics
+* Queue depth estimation
+* Customer journey reconstruction
 * Distributed event storage
-* Advanced customer journey analysis
+* Interactive analytics dashboard
 
 ---
 
-## Submission Highlights
+# Submission Highlights
 
-* YOLOv8 + ByteTrack based detection pipeline
-* Re-entry detection support
-* Staff exclusion support
-* Idempotent event ingestion
-* Structured event schema
-* FastAPI analytics platform
+* End-to-end retail video analytics pipeline
+* YOLOv8 + ByteTrack based visitor tracking
+* Structured event generation
+* Entry, zone, and billing analytics
+* Funnel and heatmap analytics
+* FastAPI intelligence layer
 * Dockerized deployment
-* Automated testing (10 passing tests)
+* Automated testing
 * Comprehensive engineering documentation
 
-Built as part of the Store Intelligence Engineering Challenge.
+Built for the Store Intelligence Engineering Challenge.

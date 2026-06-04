@@ -8,10 +8,10 @@ router = APIRouter()
 def heatmap(store_id: str):
 
     store_events = [
-    e for e in EVENTS
-    if e["store_id"] == store_id
-    and not e.get("is_staff", False)
-]
+        e for e in EVENTS
+        if e["store_id"] == store_id
+        and not e.get("is_staff", False)
+    ]
 
     zone_counts = {}
 
@@ -19,7 +19,7 @@ def heatmap(store_id: str):
 
         zone_id = event.get("zone_id")
 
-        if not zone_id:
+        if zone_id is None:
             continue
 
         zone_counts[zone_id] = (

@@ -1,7 +1,7 @@
 from ultralytics import YOLO
 import cv2
 
-VIDEO_PATH = "data/videos/CAM 4.mp4"
+VIDEO_PATH = "data/videos/Store 2/Store 2/zone_events.mp4"
 
 print("Loading YOLO model...")
 model = YOLO("yolov8n.pt")
